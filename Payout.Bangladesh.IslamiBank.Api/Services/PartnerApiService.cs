@@ -88,9 +88,9 @@ public class PartnerApiService : IPartnerApiService
         var result = await soapClient.PostAsync<T>(
             jsonBody: jsonRequest,
             url: payoutDetail?.BaseUrl ?? "", // Get From <soap:address location="..."/>
-            action: method.MethodName, // Get Value From <soap:operation soapAction="..."/> 
-            operationName: method.MethodName, // Get Value From <operation name="...">
-            requestElementName: method.MethodName, // Get Value FROM <s:element name="..."> 
+            action: "urn:" + method.MethodUrl, // Get Value From <soap:operation soapAction="..."/> 
+            operationName: method.MethodUrl, // Get Value From <operation name="...">
+            requestElementName: method.MethodUrl, // Get Value FROM <s:element name="..."> 
             cancellationToken: cancellationToken
         );
 

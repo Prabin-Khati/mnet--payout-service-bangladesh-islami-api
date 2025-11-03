@@ -19,5 +19,5 @@ public static class SoapConstant
     /// This constant can be configured to match the partner's SOAP service
     /// action namespace requirements and URL structure.
     /// </summary>
-    public const string ACTION_BASE_URL = "http://tempuri.org/";//Change as per wsdl
+    public const string ACTION_BASE_URL = "https://ibblmtws.islamibankbd.com/ibblmtws/services/ImportFTTMsgWS";
 }

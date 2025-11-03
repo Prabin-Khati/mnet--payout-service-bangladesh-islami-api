@@ -1,4 +1,5 @@
-﻿namespace Payout.Bangladesh.IslamiBank.Api.Application.Queries.BalanceInquiry;
+﻿using System.Xml.Serialization;
+namespace Payout.Bangladesh.IslamiBank.Api.Application.Queries.BalanceInquiry;
 
 /// <summary>
 /// Response model for balance inquiry operations.
@@ -20,16 +21,58 @@
 /// </remarks>
 public class BalanceInquiryResponse
 {
-    // NOTE: This class should be populated with properties based on partner API specification
-    // Common properties might include:
-    // - AvailableBalance
-    // - LedgerBalance
-    // - Currency
-    // - DailyLimit
-    // - MonthlyLimit
-    // - RemainingDailyLimit
-    // - RemainingMonthlyLimit
-    // - BalanceTimestamp
-    // - AccountStatus
-    // - InquiryFee (if applicable)
+    public Envelope Envelope { get; set; }
+}
+
+[XmlRoot(ElementName = "Envelope", Namespace = "http://www.w3.org/2003/05/soap-envelope")]
+public class Envelope
+{
+    [XmlElement(ElementName = "Body")]
+    public Body Body { get; set; }
+}
+
+public class Body
+{
+    [XmlElement(ElementName = "fetchBalanceResponse", Namespace = "http://service.ws.mt.ibbl")]
+    public FetchBalanceResponse FetchBalanceResponse { get; set; }
+}
+
+public class FetchBalanceResponse
+{
+    [XmlElement(ElementName = "return", Namespace = "http://service.ws.mt.ibbl")]
+    public string Return { get; set; }
+}
+
+public class BalanceDetail
+{
+    public bool Success { get; set; }
+    public string Status { get; set; }
+    public string Balance { get; set; }
+
+    public static BalanceDetail Parse(string raw)
+    {
+        var parts = raw.Split('|');
+        if (parts.Length == 1)
+        {
+            return new BalanceDetail
+            {
+                Success = parts[0] == "TRUE",
+                Status = parts[0],
+                Balance = parts[1]
+            };
+        }
+        else
+        {
+            return new BalanceDetail
+            {
+                Success = false
+            };
+        }
+    }
+
+    public static BalanceDetail FromResponse(BalanceInquiryResponse response)
+    {
+        var raw = response?.Envelope?.Body?.FetchBalanceResponse?.Return;
+        return string.IsNullOrWhiteSpace(raw) ? new BalanceDetail { Success = false } : Parse(raw);
+    }
 }

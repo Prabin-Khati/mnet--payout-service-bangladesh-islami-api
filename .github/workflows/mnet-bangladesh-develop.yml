@@ -1,0 +1,55 @@
+name: Develop MNET Payout Bangladesh IslamiBank Build and Deploy
+
+on:
+  push:
+    branches: [ "release/uat" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    env:
+      TAG: mnet-bangladesh-develop
+      PAT: ${{ secrets.GITHUB_TOKEN }}
+      USER: itachi413
+      REGISTRY: ghcr.io
+      VERSION: v1
+
+    steps:
+    - name: login to github Container Registry
+      uses: docker/login-action@v1
+      with:
+        registry: ghcr.io
+        username: $USER
+        password: ${{ secrets.GITHUB_TOKEN }} 
+          
+    - uses: actions/checkout@v3
+    - name: Build the Docker image and push to ghcr
+      run: |
+        VERSION=$(echo $(git rev-parse --short HEAD))
+        NGPASS=${{ secrets.NUGETPASS }}
+        NGUNAME=${{ secrets.NUGETUSER }}
+        docker build -t $TAG -f ./Payout.Bangladesh.IslamiBank.Api/Dockerfile --build-arg NPASS=$NGPASS --build-arg NUNAME=$NGUNAME .
+        docker tag $TAG ${{ env.REGISTRY}}/$USER/$TAG:$VERSION
+        echo ${{ secrets.PUSHGHCR }} | docker login ghcr.io -u $USER --password-stdin
+        docker push ${{ env.REGISTRY}}/$USER/$TAG:$VERSION
+
+  deploy:
+    needs: build
+    runs-on: mirsconsumeruat
+    env:
+      PAT: ${{ secrets.GITHUB_TOKEN }}
+      USER: itachi413
+      REGISTRY: ghcr.io
+      VERSION: v1
+      DEST: /opt/deployment/devbranch/bangladesh
+    
+    steps:
+    - uses: actions/checkout@v3
+    - name: login,retag and push image
+      run: |
+        VERSION=$(echo $(git rev-parse --short HEAD))
+        echo $VERSION > $DEST/bangladesh.version
+        cd /opt/deployment/devbranch/bangladesh/
+        echo ${{ secrets.PUSHGHCR }} | docker login ghcr.io -u $USER --password-stdin
+        docker compose -f docker-compose-bangladesh-develop-deploy.yaml up -d

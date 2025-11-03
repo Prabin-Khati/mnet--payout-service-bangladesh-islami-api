@@ -68,25 +68,12 @@ builder.Services.AddTransient<IPartnerApiService, PartnerApiService>(); // Partn
 
 builder.Services.AddVSoapClient(SoapConstant.DEFAULT_CLIENT, options =>
 {
-    // VSoapClientOptions WSDL MAPPING GUIDE:
-    //
-    // BaseActionUrl: Optional - used to construct SOAPAction headers
-    //    Option A: Use targetNamespace from WSDL + "/"
-    ////    Example: <targetNamespace>http://tempuri.org</targetNamespace> -> options.BaseActionUrl = "http://tempuri.org/";
-    //
-    // DefaultSoapVersion: From WSDL binding type
-    //    Example: <soap:binding transport="http://schemas.xmlsoap.org/soap/http" /> -> SoapVersion.Soap11
-    //             <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" /> -> SoapVersion.Soap12
-    //
-    // CustomNamespaces: From WSDL targetNamespace or schema namespaces
-    ////    Example: xmlns:tem="http://tempuri.org/" -> options.CustomNamespaces["tem"] = "http://tempuri.org/";
-    //
     options.DefaultSoapVersion = SoapVersion.Soap11;
-    options.BaseActionUrl = SoapConstant.ACTION_BASE_URL;//TODO:Change as per wsdl
+    options.BaseActionUrl = SoapConstant.ACTION_BASE_URL;
 
     // Configure namespace for each request envelope
-    options.CustomNamespaces["tem"] = "http://tempuri.org/";//TODO:Change as per wsdl
-    //Add more custom namespaces as needed and remove above if not needed
+    options.CustomNamespaces["ser"] = "http://service.ws.mt.ibbl";
+    options.CustomNamespaces["xsd"] = "http://bean.ws.mt.ibbl/xsd";
 });
 
 var app = builder.Build();

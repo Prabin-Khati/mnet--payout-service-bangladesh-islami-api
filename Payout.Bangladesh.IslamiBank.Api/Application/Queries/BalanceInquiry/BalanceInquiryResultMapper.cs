@@ -67,12 +67,14 @@ public static class BalanceInquiryResultMapper
         PayoutDetailResponse payoutDetail
     )
     {
+        var balanceDetail = BalanceDetail.FromResponse(response);
         // Step 1: Extract key response fields from partner response
         // Map these fields based on actual partner API response structure
         var responseSummary = new Dictionary<string, string>
         {
-            { "ResponseCode", "" }, //As per partner response. Examples are response.Code/response.StatusCode/response.ResponseCode
-            { "ResponseDescription", "" } //As per partner response. Examples are response.Message/response.StatusDescription/response.ResponseDescription/response.Description
+            { "ResponseCode", balanceDetail.Status }, 
+            { "ResponseDescription", "" },
+            { "Balance", balanceDetail.Balance }
         };
 
         // Step 2: Build transaction information for logging and tracking
